@@ -1,103 +1,324 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Restowise Status</title>
 <meta name="description" content="Live status of the Restowise apps.">
 <link rel="icon" href="https://restowise.app/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07061a;--panel:rgba(255,255,255,.035);--line:rgba(255,255,255,.08);--txt:#e9e7fb;--dim:#8b87b3;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--acc:#fb923c;--none:rgba(255,255,255,.08)}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d1a52 0,transparent 60%),radial-gradient(900px 500px at 0% 30%,#2a1240 0,transparent 55%),var(--bg);color:var(--txt);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:1100px;margin:0 auto;padding:28px 16px 60px}
-header{display:flex;align-items:center;gap:12px}
-.logo{width:30px;height:30px}
-h1{font-size:18px;margin:0;font-weight:800}h1 span{color:var(--dim);font-weight:600}
-.sp{flex:1}
-.btn{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 14px;font:700 13px Manrope;cursor:pointer}
-.btn:hover{border-color:rgba(251,146,60,.6)}
-.hero{margin-top:26px;border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
-.hero.ok{background:linear-gradient(135deg,rgba(52,211,153,.10),rgba(255,255,255,.02))}
-.hero.slow{background:linear-gradient(135deg,rgba(251,191,36,.13),rgba(255,255,255,.02))}
-.hero.down{background:linear-gradient(135deg,rgba(248,113,113,.15),rgba(255,255,255,.02))}
-.orb{width:54px;height:54px;border-radius:50%;background:var(--dim);flex:none;--c:139,135,179;animation:ping 2.2s infinite}
-.ok .orb{background:var(--ok);--c:52,211,153}.slow .orb{background:var(--warn);--c:251,191,36}.down .orb{background:var(--bad);--c:248,113,113}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(var(--c),.55)}80%,100%{box-shadow:0 0 0 22px rgba(var(--c),0)}}
-.hero h2{margin:0;font-size:26px;letter-spacing:-.02em}
-.hero p{margin:4px 0 0;color:var(--dim);font-size:14px}
-.mono{font-family:"JetBrains Mono",monospace}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
-.kpi{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px}
-.kpi b{display:block;font-size:22px}.kpi small{color:var(--dim);font-size:12px;font-weight:700}
-h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:30px 0 10px}
-.map{border:1px solid var(--line);background:var(--panel);border-radius:20px;height:360px;position:relative;overflow:hidden}
-.map svg{width:100%;height:100%}
-.node rect{fill:#141233;stroke:rgba(255,255,255,.14)}
-.node text{fill:var(--txt);font:700 12px Manrope}
-.edge{stroke:rgba(255,255,255,.09);stroke-width:1.5;fill:none}
-.pulse{filter:drop-shadow(0 0 4px currentColor)}
-.legend{position:absolute;left:14px;bottom:12px;font-size:11px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap}
-.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.grp{border:1px solid var(--line);background:var(--panel);border-radius:16px;margin-bottom:12px;overflow:hidden}
-.gh{padding:10px 16px 0;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
-.row{display:grid;grid-template-columns:210px 1fr 76px 74px;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer}
-.gh+.row{border-top:none}
-.row:hover{background:rgba(255,255,255,.025)}
-.nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
-.st{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
-.st.slow{background:var(--warn);box-shadow:0 0 8px var(--warn)}.st.down{background:var(--bad);box-shadow:0 0 8px var(--bad)}
-.bars{display:flex;gap:2px;height:26px;align-items:stretch}
-.bars i{flex:1;border-radius:2px;background:var(--ok);opacity:.8}
-.bars i.slow{background:var(--warn)}.bars i.down{background:var(--bad)}.bars i.none{background:var(--none)}
-.bars i:hover{opacity:1;transform:scaleY(1.15)}
-.up{font-size:13px;font-weight:700;text-align:right}
-.ms{font-size:12px;color:var(--dim);text-align:right}
-.detail{display:none;padding:4px 16px 16px;border-top:1px dashed var(--line)}
-.detail.open{display:block}
-.spark{width:100%;height:70px;display:block}
-.cap{font-size:12px;color:var(--dim)}
-.inc{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px 18px;margin-bottom:10px}
-.inc b{font-size:15px}.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;margin-left:8px;text-transform:capitalize}
-.tag.open{background:rgba(251,191,36,.15);color:var(--warn)}.tag.resolved{background:rgba(52,211,153,.13);color:var(--ok)}
-.tl{margin:10px 0 0;padding-left:16px;border-left:2px solid var(--line);font-size:13px;color:var(--dim)}
-.tl div{margin:6px 0}.tl em{font-style:normal;color:var(--txt);font-weight:700}
-.none{color:var(--dim);font-size:14px}
-#tip{position:fixed;pointer-events:none;background:#1a1740;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:9}
-.scan{position:absolute;top:0;bottom:0;left:-30%;width:30%;background:linear-gradient(90deg,transparent,rgba(251,146,60,.14),transparent);display:none}
-.scan.go{display:block;animation:scan 1s linear}
-@keyframes scan{from{left:-30%}to{left:100%}}
-footer{margin-top:36px;color:var(--dim);font-size:12px;text-align:center}
-.err{margin-top:14px;color:var(--bad);font-size:14px}
-@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 64px}.row .bars,.row .ms{display:none}.map{height:300px}.hero h2{font-size:21px}}
-</style></head><body>
-<div class="wrap">
+:root {
+  color-scheme: light;
+  --bg: #F7F3EB;
+  --panel: #FFFCF6;
+  --line: #DED7CA;
+  --well: #EFE9DD;
+  --ink: #27241F;
+  --dim: #6B6358;
+  --muted: #9A9184;
+  --accent: #246249;
+  --accent-tint: #E3EEE7;
+  --good-title: #1A4A37;
+  --good-copy: #2E5A45;
+  --warn: #7A4E00;
+  --warn-tint: #FCEFD6;
+  --danger: #B3261E;
+  --danger-tint: #F7DEDA;
+  --bar-ok: #2E8B6A;
+  --bar-slow: #D9A441;
+  --bar-down: #B3261E;
+  --on-status: #FFF;
+  --header-shadow: 0 8px 24px rgba(39,36,31,.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1B1A17;
+    --panel: #26241F;
+    --line: #3A362F;
+    --well: #211F1B;
+    --ink: #EFE9DD;
+    --dim: #A79F92;
+    --muted: #7F786D;
+    --accent: #8DD4AD;
+    --accent-tint: #24382D;
+    --good-title: var(--accent);
+    --good-copy: var(--accent);
+    --warn: #F5C76A;
+    --warn-tint: #3A2E14;
+    --danger: #F2A097;
+    --danger-tint: #3A2321;
+    --on-status: var(--bg);
+    --header-shadow: 0 8px 24px rgba(0,0,0,.20);
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+a { color: var(--accent); }
+a:hover { color: var(--good-title); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+header, main { padding-inline: 40px; }
+header { padding-top: 20px; }
+.header-pill, .content { max-width: 1040px; margin: 0 auto; }
+.header-pill {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--header-shadow);
+}
+.header-pill > svg { flex: none; }
+.brand { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.page-label { font-size: 18px; font-weight: 500; color: var(--dim); }
+.checked { margin-inline-start: auto; text-align: right; font-size: 13px; color: var(--muted); }
+.refresh {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 999px;
+  border: 0;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--accent);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.refresh:hover, .refresh[aria-busy="true"] { background: var(--accent-tint); }
+@media (prefers-reduced-motion: no-preference) {
+  .refresh[aria-busy="true"] svg { animation: rotate .8s linear infinite; }
+}
+@keyframes rotate { to { transform: rotate(1turn); } }
+
+main { padding-top: 40px; padding-bottom: 48px; }
+.content { display: flex; flex-direction: column; gap: 28px; }
+.hero {
+  --hero-bg: var(--well);
+  --hero-title: var(--ink);
+  --hero-copy: var(--dim);
+  --hero-icon: var(--dim);
+  background: var(--hero-bg);
+  border-radius: 26px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.hero.ok {
+  --hero-bg: var(--accent-tint);
+  --hero-title: var(--good-title);
+  --hero-copy: var(--good-copy);
+  --hero-icon: var(--accent);
+}
+.hero.slow {
+  --hero-bg: var(--warn-tint);
+  --hero-title: var(--warn);
+  --hero-copy: var(--warn);
+  --hero-icon: var(--warn);
+}
+.hero.down {
+  --hero-bg: var(--danger-tint);
+  --hero-title: var(--danger);
+  --hero-copy: var(--danger);
+  --hero-icon: var(--danger);
+}
+.icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.hero .icon-circle { background: var(--hero-icon); color: var(--on-status); }
+.hero-copy { flex: 1; min-width: min(240px, 100%); display: grid; gap: 4px; }
+.hero h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--hero-title); }
+.hero p { margin: 0; font-size: 15px; color: var(--hero-copy); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.card, .kpi { border: 1px solid var(--line); background: var(--panel); }
+.kpi { border-radius: 18px; padding: 18px 20px; display: grid; gap: 4px; }
+.kpi b { font-size: 26px; font-weight: 800; }
+.kpi span { font-size: 13px; color: var(--dim); }
+.kpi b, .up, .numeric { font-variant-numeric: tabular-nums; }
+
+.section, #incidents { display: flex; flex-direction: column; gap: 12px; }
+#groups { gap: 28px; }
+#groups:empty { display: none; }
+.section h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.section-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.period { font-size: 13px; color: var(--muted); }
+.legend { display: inline-flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--dim); }
+.section-head .legend { margin-inline-start: auto; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.grp, .map, .inc { border-radius: 22px; }
+.grp { overflow: hidden; }
+.service + .service { border-top: 1px solid var(--well); }
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border: 0;
+  background: var(--panel);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.row:hover { background: var(--bg); }
+.row:focus-visible { outline-offset: -3px; }
+.nm { width: 150px; flex: none; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.st { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.st, .bars i, .legend i { background: var(--bar-ok); }
+.st.slow, .bars i.slow, .legend .slow { background: var(--bar-slow); }
+.st.down, .bars i.down, .legend .down { background: var(--bar-down); }
+.bars i.none { background: var(--well); }
+.bars { flex: 1; min-width: 0; display: flex; gap: 2px; height: 28px; }
+.bars i { flex: 1; border-radius: 2px; }
+.bars i:hover { transform: scaleY(1.15); }
+.up { width: 70px; flex: none; text-align: right; font-size: 13px; color: var(--dim); }
+.detail { padding: 12px 20px 16px; border-top: 1px solid var(--well); }
+.spark { width: 100%; height: 70px; display: block; }
+.cap { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
+#tip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  z-index: 1;
+}
+
+.map { min-width: 0; padding: 8px 16px 14px; }
+.map-scroll { overflow-x: auto; }
+.map svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.node rect { fill: var(--well); stroke: var(--line); }
+.node text { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.edge { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.map .legend i { width: 8px; height: 8px; border-radius: 50%; }
+
+.inc { padding: 20px 22px; display: flex; align-items: flex-start; gap: 14px; }
+.inc-empty { padding: 32px; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.inc-empty .icon-circle { background: var(--accent-tint); color: var(--accent); }
+.inc-empty strong { font-size: 18px; }
+.inc .incident-icon { width: 36px; height: 36px; background: var(--danger-tint); color: var(--danger); }
+.inc-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.inc-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.inc-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.tag {
+  height: 24px;
+  padding-inline: 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--warn-tint);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tag.resolved { background: var(--accent-tint); color: var(--accent); }
+.inc p { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.5; }
+.inc details { color: var(--dim); font-size: 13px; }
+.inc summary { cursor: pointer; }
+.tl { margin: 6px 0 0; padding-inline-start: 16px; border-inline-start: 2px solid var(--line); }
+.tl div { margin: 6px 0; }
+.tl time { color: var(--ink); font-weight: 700; }
+footer { margin-top: 8px; color: var(--muted); font-size: 13px; text-align: center; line-height: 1.6; }
+footer a { text-decoration: none; }
+
+@media (max-width: 760px) {
+  header, main { padding-inline: 16px; }
+  .bars { display: none; }
+  .nm { flex: 1; min-width: 0; }
+}
+@media (max-width: 420px) {
+  .header-pill { gap: 8px; }
+  .section-head .legend { margin-inline-start: 0; }
+}
+@media (max-width: 360px) {
+  .header-pill { gap: 6px; padding-inline: 8px; }
+  .header-pill > svg { width: 30px; height: 30px; }
+  .brand, .page-label { font-size: 15px; }
+  .checked { font-size: 11px; }
+}
+</style>
+</head>
+<body>
 <header>
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="og" x1="20" y1="44" x2="80" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#fb923c"/><stop offset=".35" stop-color="#fbbf24"/><stop offset=".7" stop-color="#ea580c"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs><path d="M50 20L77 35.5L50 51L23 35.5z" fill="url(#og)"/><path d="M50 20L77 35.5L50 51L23 35.5z" fill="#fff" fill-opacity=".28"/><path d="M23 35.5L50 51V82L23 66.5z" fill="url(#og)"/><path d="M77 35.5L50 51V82L77 66.5z" fill="url(#og)"/><path d="M77 35.5L50 51V82L77 66.5z" fill="#000" fill-opacity=".22"/></svg>
-  <h1>Restowise <span>Status</span></h1><span class="sp"></span>
-  <button class="btn" id="refresh">⟳ Refresh</button>
+  <div class="header-pill">
+    <svg width="34" height="34" viewBox="0 0 100 100" role="img" aria-label="Restowise"><rect width="100" height="100" rx="23" fill="#246249"></rect><g transform="translate(10 8) scale(.8)"><polygon points="50,20 77,35.5 50,51 23,35.5" fill="#fff" fill-opacity=".95"></polygon><polygon points="23,35.5 50,51 50,82 23,66.5" fill="#fff" fill-opacity=".72"></polygon><polygon points="77,35.5 50,51 50,82 77,66.5" fill="#fff" fill-opacity=".45"></polygon><polygon points="23,35.5 17,22 31,30.5" fill="#fff" fill-opacity=".95"></polygon><polygon points="77,35.5 83,22 69,30.5" fill="#fff" fill-opacity=".95"></polygon><circle cx="36.5" cy="57" r="10.2" fill="#fff"></circle><circle cx="63.5" cy="57" r="10.2" fill="#fff"></circle><circle cx="36.5" cy="57" r="8" fill="#123A2A"></circle><circle cx="63.5" cy="57" r="8" fill="#123A2A"></circle><circle cx="38" cy="54.8" r="3" fill="#fff"></circle><circle cx="62" cy="54.8" r="3" fill="#fff"></circle><polygon points="47.6,67.5 52.4,67.5 50,71.7" fill="#123A2A"></polygon></g></svg>
+    <span class="brand">Restowise</span>
+    <span class="page-label">Status</span>
+    <span class="checked" id="checked"></span>
+    <button class="refresh" id="refresh" type="button" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg></button>
+  </div>
 </header>
 
-<div class="hero" id="hero"><div class="scan" id="scan"></div><div class="orb"></div>
-  <div><h2 id="headline">Checking…</h2><p id="sub">Loading the latest results.</p></div></div>
-<div class="kpis">
-  <div class="kpi"><b id="k-up">—</b><small>Uptime · 90 days</small></div>
-  <div class="kpi"><b class="mono" id="k-ms">—</b><small>Median response · now</small></div>
-  <div class="kpi"><b id="k-ok">—</b><small>Services working</small></div>
-  <div class="kpi"><b id="k-since">—</b><small>Since last outage</small></div>
-</div>
+<main>
+  <div class="content">
+    <section class="hero" id="hero" aria-live="polite" aria-labelledby="headline">
+      <span class="icon-circle"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="hero-icon" d="M6 12h12"></path></svg></span>
+      <div class="hero-copy">
+        <h1 id="headline">Checking…</h1>
+        <p id="sub">Loading the latest results.</p>
+      </div>
+    </section>
 
-<h3>How it fits together · live</h3>
-<div class="map"><svg id="map" viewBox="0 0 1060 360" role="img" aria-label="Map of Restowise services"></svg>
-  <div class="legend"><span><i style="background:var(--ok)"></i>working</span><span><i style="background:var(--warn)"></i>slow</span><span><i style="background:var(--bad)"></i>down</span><span>· moving dots = traffic</span></div></div>
+    <div class="kpis">
+      <div class="kpi"><b id="k-up">—</b><span>Uptime · 90 days</span></div>
+      <div class="kpi"><b id="k-ms">—</b><span>Median response · now</span></div>
+      <div class="kpi"><b id="k-ok">—</b><span>Services working</span></div>
+      <div class="kpi"><b id="k-since">—</b><span>Since last outage</span></div>
+    </div>
 
-<h3>Services · last 90 days</h3>
-<div id="groups"></div>
+    <div class="section" id="groups"></div>
 
-<h3>Incidents</h3>
-<div id="incidents"><p class="none">No incidents in the last 14 days.</p></div>
+    <section class="section" aria-labelledby="map-title">
+      <h2 id="map-title">How it fits together · live</h2>
+      <div class="map card">
+        <div class="map-scroll" tabindex="0" role="region" aria-labelledby="map-title">
+          <svg id="map" viewBox="0 0 1060 360" role="img" aria-label="Map of Restowise services"></svg>
+        </div>
+        <div class="legend"><span><i></i>Working</span><span><i class="slow"></i>Slow</span><span><i class="down"></i>Down</span><span>· Moving dots = traffic</span></div>
+      </div>
+    </section>
 
-<footer>Checked every 5 minutes from outside Restowise, so this page stays up even when the apps don't.</footer>
-</div>
-<div id="tip"></div>
+    <section class="section" aria-labelledby="incidents-title">
+      <h2 id="incidents-title">Incidents</h2>
+      <div id="incidents"></div>
+    </section>
+
+    <footer>Checked every 5 minutes from outside Restowise, so this page stays up even when the apps don't.<br><a href="https://restowise.app">restowise.app</a> · <a href="https://help.restowise.app">Help</a></footer>
+  </div>
+</main>
+<div id="tip" hidden></div>
 <script>
 // ?data= is honoured on localhost only (pointing at a local copy while
 // developing). In production it would let anyone share a status.restowise.app
@@ -105,33 +326,54 @@ footer{margin-top:36px;color:var(--dim);font-size:12px;text-align:center}
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const DATA = (LOCAL && new URLSearchParams(location.search).get('data')) || 'https://raw.githubusercontent.com/amandeepman101/restowise-status/data/';
 const $ = id => document.getElementById(id);
-const COLOR = { ok: '#34d399', slow: '#fbbf24', down: '#f87171', none: '#8b87b3' };
+const COLOR = { ok: 'var(--bar-ok)', slow: 'var(--bar-slow)', down: 'var(--bar-down)', none: 'var(--muted)' };
+const STATE_LABEL = { ok: 'Working', slow: 'Slow', down: 'Down' };
+const BANNERS = {
+  ok: ['Everything is working', 'M5 12l5 5L20 7'],
+  slow: ['Some things are slow', 'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'],
+  down: ['Something is down', 'M12 8v4 M12 16h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'],
+  none: ['Checks are running late', 'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'],
+};
+const INFRA_SERVICES = new Set(['Sign-in', 'Mobile app sync', 'Phone app sync', 'Notifications', 'Email', 'Review, job & deals forms', 'Forms (reviews, jobs, deals)']);
+const sectionFor = s => s.section || (INFRA_SERVICES.has(s.name) ? 'Behind the scenes' : 'Apps');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 90 ? `${Math.round(s)}s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`; };
-const fmtT = iso => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const dateTime = new Intl.DateTimeFormat([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const fmtT = iso => dateTime.format(new Date(iso));
 const dayKey = d => d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
-let cur = null, hist = null, checkedAt = null;
+let cur = null, hist = null, checkedAt = null, loading = false;
 
 async function load() {
+  if (loading) return;
+  loading = true;
+  $('refresh').setAttribute('aria-busy', 'true');
   const bust = `?t=${Math.floor(Date.now() / 60000)}`;
   try {
     const [c, h] = await Promise.all([fetch(DATA + 'current.json' + bust).then(r => r.json()), fetch(DATA + 'history.json' + bust).then(r => r.json())]);
     cur = c; hist = h; checkedAt = c.checked_at; render();
   } catch (e) {
-    $('headline').textContent = 'Status unavailable';
-    $('sub').textContent = 'Could not load the latest results. Try again in a minute.';
+    renderBanner('none', 'Status unavailable', 'Could not load the latest results. Try again in a minute.');
+  } finally {
+    loading = false;
+    $('refresh').removeAttribute('aria-busy');
   }
+}
+
+function renderBanner(state, title, copy) {
+  $('hero').className = `hero ${state}`;
+  $('hero-icon').setAttribute('d', BANNERS[state][1]);
+  $('headline').textContent = title;
+  $('sub').textContent = copy;
 }
 
 function render() {
   const svc = cur.services, bad = svc.filter(s => s.state !== 'ok');
   const stale = Date.now() - new Date(cur.checked_at) > 20 * 60000;
   const overall = stale ? 'none' : cur.overall;
-  $('hero').className = 'hero ' + (stale ? '' : overall);
-  $('headline').textContent = stale ? 'Checks are running late'
-    : overall === 'ok' ? 'All systems working'
-    : bad.length === 1 ? `${bad[0].name} ${bad[0].state === 'down' ? 'is down' : 'is slow'}`
-    : `${bad.length} services ${overall === 'down' ? 'having problems' : 'running slow'}`;
+  const copy = stale ? 'The last check is more than 20 minutes old.'
+    : overall === 'ok' ? `All ${svc.length} services answered normally on the last check.`
+    : bad.length === 1 ? `${bad[0].name} was ${bad[0].state === 'down' ? 'down' : 'slow'} on the last check.`
+    : `${bad.length} of ${svc.length} services were slow or down on the last check.`;
+  renderBanner(overall, BANNERS[overall][0], copy);
   tick();
   // KPIs
   let runs = 0, fails = 0;
@@ -144,51 +386,92 @@ function render() {
   renderGroups(); drawMap(); renderIncidents();
 }
 function tick() {
-  if (!cur) return;
-  const bad = cur.services.filter(s => s.state !== 'ok').length;
-  $('sub').textContent = `${bad ? 'Everything else is working · ' : ''}last checked ${ago(checkedAt)} ago`;
+  if (!checkedAt) return;
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(checkedAt)) / 60000));
+  $('checked').textContent = `Checked ${minutes} min ago`;
 }
 
 function renderGroups() {
-  const sections = [...new Set(cur.services.map(s => s.section))];
+  const groups = new Map([['Apps', []], ['Behind the scenes', []]]);
+  for (const service of cur.services) {
+    const section = sectionFor(service);
+    if (!groups.has(section)) groups.set(section, []);
+    groups.get(section).push(service);
+  }
+  const sections = [...groups].filter(([, services]) => services.length);
   const today = new Date();
-  $('groups').innerHTML = sections.map(sec => `<div class="grp"><div class="gh">${esc(sec)}</div>${cur.services.filter(s => s.section === sec).map(s => {
-    const days = hist.days[s.name] || {};
-    let bars = '', runs = 0, fails = 0;
-    for (let i = 89; i >= 0; i--) {
-      const d = new Date(today); d.setDate(d.getDate() - i); const k = dayKey(d), t = days[k];
-      if (t) { runs += t.runs; fails += t.fails; }
-      const c = !t ? 'none' : t.fails ? 'down' : t.slows ? 'slow' : 'ok';
-      bars += `<i class="${c}" data-k="${k}" data-s="${esc(s.name)}"></i>`;
-    }
-    return `<div class="row" data-s="${esc(s.name)}"><div class="nm"><span class="st ${s.state}"></span>${esc(s.name)}</div><div class="bars">${bars}</div><div class="up">${runs ? ((1 - fails / runs) * 100).toFixed(2) + '%' : '—'}</div><div class="ms mono">${s.ms} ms</div></div><div class="detail"><svg class="spark" viewBox="0 0 600 70" preserveAspectRatio="none"></svg><div class="cap">Response time · last 24 hours · every 5 minutes</div></div>`;
-  }).join('')}</div>`).join('');
-  document.querySelectorAll('.bars i').forEach(b => {
-    b.onmousemove = e => {
-      const t = (hist.days[b.dataset.s] || {})[b.dataset.k];
-      const label = new Date(b.dataset.k + 'T12:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
-      const mins = n => `${n * 5} min`;
-      tip.innerHTML = `<b>${label}</b> · ${!t ? 'no data' : t.fails ? `<span style="color:var(--bad)">down ~${mins(t.fails)}</span>` : t.slows ? `<span style="color:var(--warn)">slow ~${mins(t.slows)}</span>` : 'no issues'}${t ? `<br><span class="mono">avg ${Math.round(t.ms / t.runs)} ms</span>` : ''}`;
-      tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 12, innerWidth - 180) + 'px'; tip.style.top = e.clientY + 12 + 'px';
+  const tip = $('tip');
+  tip.hidden = true;
+  $('groups').innerHTML = sections.map(([section, services], groupIndex) => {
+    const headingId = `service-group-${groupIndex}`;
+    const historyKey = groupIndex === 0 ? `<span class="period">Last 90 days</span>
+      <span class="legend"><span><i></i>Working</span><span><i class="slow"></i>Slow</span><span><i class="down"></i>Down</span></span>` : '';
+    const rows = services.map((service, serviceIndex) => renderService(service, today, `${headingId}-${serviceIndex}`));
+    return `<section class="section" aria-labelledby="${headingId}">
+      <div class="section-head"><h2 id="${headingId}">${esc(section)}</h2>${historyKey}</div>
+      <div class="grp card">${rows.join('')}</div>
+    </section>`;
+  }).join('');
+  document.querySelectorAll('.bars i').forEach(bar => {
+    bar.onmousemove = e => {
+      const t = (hist.days[bar.dataset.s] || {})[bar.dataset.k];
+      const label = new Date(bar.dataset.k + 'T12:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
+      const detail = !t ? 'no data' : t.fails ? `<span style="color:var(--danger)">down ~${t.fails * 5} min</span>`
+        : t.slows ? `<span style="color:var(--warn)">slow ~${t.slows * 5} min</span>` : 'no issues';
+      tip.innerHTML = `<b>${label}</b> · ${detail}${t ? `<br><span class="numeric">avg ${Math.round(t.ms / t.runs)} ms</span>` : ''}`;
+      tip.hidden = false;
+      tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px';
+      tip.style.top = Math.min(e.clientY + 12, innerHeight - tip.offsetHeight - 8) + 'px';
     };
-    b.onmouseleave = () => tip.style.display = 'none';
+    bar.onmouseleave = () => tip.hidden = true;
   });
-  document.querySelectorAll('.row').forEach(r => r.onclick = () => {
-    const d = r.nextElementSibling; d.classList.toggle('open');
-    const pts = hist.recent[r.dataset.s] || [];
-    if (!pts.length) return;
-    const max = Math.max(...pts.map(p => p[1]), 100), n = pts.length;
-    const path = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / Math.max(1, n - 1) * 600).toFixed(1)} ${(66 - p[1] / max * 58).toFixed(1)}`).join(' ');
-    const marks = pts.map((p, i) => p[2] !== 'ok' ? `<rect x="${(i / Math.max(1, n - 1) * 600 - 1).toFixed(1)}" y="0" width="3" height="70" fill="${COLOR[p[2]]}" opacity=".45"/>` : '').join('');
-    d.querySelector('svg').innerHTML = `${marks}<path d="${path} L600 70 L0 70z" fill="rgba(251,146,60,.12)"/><path d="${path}" stroke="#fb923c" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>`;
-  });
+  document.querySelectorAll('.row').forEach(row => row.onclick = () => toggleService(row));
+}
+
+function renderService(service, today, detailId) {
+  const days = hist.days[service.name] || {};
+  const name = esc(service.name);
+  let bars = '', runs = 0, fails = 0;
+  for (let i = 89; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const k = dayKey(d), t = days[k];
+    if (t) { runs += t.runs; fails += t.fails; }
+    const state = !t ? 'none' : t.fails ? 'down' : t.slows ? 'slow' : 'ok';
+    bars += `<i class="${state}" data-k="${k}" data-s="${name}"></i>`;
+  }
+  const uptime = runs ? ((1 - fails / runs) * 100).toFixed(2) + '%' : '—';
+  return `<div class="service">
+    <button type="button" class="row" data-s="${name}" aria-expanded="false" aria-controls="${detailId}">
+      <span class="st ${esc(service.state)}" aria-hidden="true"></span>
+      <span class="nm">${name}<span class="sr-only"> · ${STATE_LABEL[service.state] || 'Unknown'}</span></span>
+      <span class="bars" aria-hidden="true">${bars}</span>
+      <span class="up"><span class="sr-only">90-day uptime </span>${uptime}</span>
+    </button>
+    <div class="detail" id="${detailId}" hidden>
+      <svg class="spark" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="cap"><span>Response time · last 24 hours · every 5 minutes</span><span class="numeric">Latest check · ${esc(service.ms)} ms</span></div>
+    </div>
+  </div>`;
+}
+
+function toggleService(row) {
+  const detail = $(row.getAttribute('aria-controls'));
+  detail.hidden = !detail.hidden;
+  row.setAttribute('aria-expanded', String(!detail.hidden));
+  const pts = hist.recent[row.dataset.s] || [];
+  if (detail.hidden || !pts.length) return;
+  const max = Math.max(...pts.map(p => p[1]), 100), n = pts.length;
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / Math.max(1, n - 1) * 600).toFixed(1)} ${(66 - p[1] / max * 58).toFixed(1)}`).join(' ');
+  const marks = pts.map((p, i) => p[2] !== 'ok' ? `<rect x="${(i / Math.max(1, n - 1) * 600 - 1).toFixed(1)}" y="0" width="3" height="70" fill="${COLOR[p[2]]}" opacity=".45"/>` : '').join('');
+  detail.querySelector('svg').innerHTML = `${marks}<path d="${path} L600 70 L0 70z" fill="var(--accent-tint)"/><path d="${path}" stroke="var(--accent)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>`;
 }
 
 // The map: fixed layout, each node coloured by the worst of the services it stands for.
 function drawMap() {
   const st = n => (cur.services.find(s => s.name === n) || {}).state || 'ok';
   const worst = (...ns) => ns.map(st).includes('down') ? 'down' : ns.map(st).includes('slow') ? 'slow' : 'ok';
-  const appNames = cur.services.filter(s => s.section === 'Apps').map(s => s.name);
+  const appNames = cur.services.filter(s => sectionFor(s) === 'Apps').map(s => s.name);
   const shown = ['Hub', 'Scheduler', 'Payroll', 'Marketing'];
   const rest = appNames.filter(n => !shown.includes(n));
   const N = {
@@ -202,16 +485,43 @@ function drawMap() {
   let h = '';
   E.forEach(([a, b], i) => { const [x1, y1] = N[a], [x2, y2] = N[b]; h += `<path class="edge" id="e${i}" d="M${x1 + 62} ${y1} C${(x1 + x2) / 2 + 30} ${y1} ${(x1 + x2) / 2 + 30} ${y2} ${x2 - 62} ${y2}"/>`; });
   E.forEach(([, b], i) => { const c = COLOR[N[b][3]]; const dur = N[b][3] === 'down' ? 0 : 2 + (i * 7 % 10) / 4;
-    if (dur) h += `<circle class="pulse" r="3" fill="${c}" style="color:${c}"><animateMotion dur="${dur}s" begin="${(i * 3 % 10) / 5}s" repeatCount="indefinite"><mpath href="#e${i}"/></animateMotion></circle>`; });
+    if (dur) h += `<circle r="3" fill="${c}"><animateMotion dur="${dur}s" begin="${(i * 3 % 10) / 5}s" repeatCount="indefinite"><mpath href="#e${i}"/></animateMotion></circle>`; });
   for (const [x, y, l, s] of Object.values(N)) h += `<g class="node"><rect x="${x - 62}" y="${y - 17}" width="124" height="34" rx="10"/><circle cx="${x - 46}" cy="${y}" r="4.5" fill="${COLOR[s]}"/><text x="${x - 35}" y="${y + 4}">${esc(l)}</text></g>`;
   $('map').innerHTML = h;
 }
 
 function renderIncidents() {
-  const list = cur.incidents || [];
-  $('incidents').innerHTML = !list.length ? '<p class="none">No incidents in the last 14 days.</p>' : list.map(i => `<div class="inc"><b>${esc(i.title)}</b><span class="tag ${i.resolved_at ? 'resolved' : 'open'}">${esc(i.state)}</span>${i.resolved_at ? `<span class="mono" style="color:var(--dim);font-size:12px;margin-left:8px">${fmtT(i.started_at)}</span>` : ''}<div class="tl">${(i.updates || []).map(u => `<div><em>${fmtT(u.at)}</em> — ${esc(u.text)}</div>`).join('')}</div></div>`).join('');
+  const cutoff = Date.now() - 14 * 864e5;
+  const list = (cur.incidents || []).filter(i => !i.resolved_at || new Date(i.resolved_at) >= cutoff);
+  const empty = `<div class="inc inc-empty card">
+    <span class="icon-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
+    <strong>No incidents in the last 14 days</strong>
+    <p>When something breaks, what happened and when it was fixed shows here.</p>
+  </div>`;
+  $('incidents').innerHTML = list.length ? list.map(renderIncident).join('') : empty;
 }
 
-$('refresh').onclick = () => { const s = $('scan'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); load(); };
+function renderIncident(incident) {
+  const { started_at: started, resolved_at: resolved } = incident;
+  const updates = incident.updates || [];
+  const latest = updates.reduce((last, update) => !last || new Date(update.at) >= new Date(last.at) ? update : last, null);
+  const range = started && resolved ? dateTime.formatRange(new Date(started), new Date(resolved))
+    : started ? `${fmtT(started)} – present` : resolved ? fmtT(resolved) : '';
+  const summary = [range, esc(latest?.text)].filter(Boolean).join(' · ');
+  const timeline = updates.length ? `<details>
+    <summary>Incident updates</summary>
+    <div class="tl">${updates.map(u => `<div><time datetime="${esc(u.at)}">${fmtT(u.at)}</time> — ${esc(u.text)}</div>`).join('')}</div>
+  </details>` : '';
+  return `<article class="inc card">
+    <span class="icon-circle incident-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg></span>
+    <div class="inc-body">
+      <div class="inc-head"><h3>${esc(incident.title)}</h3><span class="tag ${resolved ? 'resolved' : 'open'}">${resolved ? 'Resolved' : 'Ongoing'}</span></div>
+      ${summary ? `<p>${summary}</p>` : ''}
+      ${timeline}
+    </div>
+  </article>`;
+}
+
+$('refresh').onclick = load;
 load(); setInterval(load, 60000); setInterval(tick, 5000);
 </script></body></html>
