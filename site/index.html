@@ -216,13 +216,59 @@ main { padding-top: 40px; padding-bottom: 48px; }
   z-index: 1;
 }
 
-.map { min-width: 0; padding: 8px 16px 14px; }
+.map { min-width: 0; padding: 14px 18px 16px; }
 .map-scroll { overflow-x: auto; }
-.map svg { display: block; width: 100%; min-width: 720px; height: auto; }
-.node rect { fill: var(--well); stroke: var(--line); }
-.node text { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.map svg { display: block; width: 100%; min-width: 780px; height: auto; }
+.map-col { fill: var(--muted); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
 .edge { stroke: var(--line); stroke-width: 1.5; fill: none; }
-.map .legend i { width: 8px; height: 8px; border-radius: 50%; }
+.edge.slow { stroke: var(--bar-slow); }
+.edge.down { stroke: var(--bar-down); }
+.node { cursor: pointer; outline: none; }
+.node .pill { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+.node.slow .pill { fill: var(--warn-tint); stroke: var(--bar-slow); }
+.node.down .pill { fill: var(--danger-tint); stroke: var(--bar-down); }
+.node .icon-bg { fill: var(--accent-tint); }
+.node .icon-fg { stroke: var(--accent); fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.node.slow .icon-bg, .node.down .icon-bg { fill: var(--panel); }
+.node.slow .icon-fg { stroke: var(--warn); }
+.node.down .icon-fg { stroke: var(--danger); }
+.node .label { fill: var(--ink); font-size: 14px; font-weight: 600; }
+.node .dot { fill: var(--bar-ok); }
+.node.slow .dot { fill: var(--bar-slow); }
+.node.down .dot { fill: var(--bar-down); }
+.node:focus-visible .pill { stroke: var(--accent); stroke-width: 2; }
+.traffic-dot { pointer-events: none; fill: var(--accent); }
+.traffic-dot.slow { fill: var(--bar-slow); }
+#map.has-active .node { opacity: .24; }
+#map.has-active .edge { opacity: .16; }
+#map.has-active .traffic-dot { opacity: .12; }
+#map.has-active .node.is-active,
+#map.has-active .node.is-linked { opacity: 1; }
+#map.has-active .node.is-active .pill { stroke-width: 2; }
+#map.has-active .node.is-active.ok .pill { stroke: var(--accent); }
+#map.has-active .edge.is-active { opacity: 1; stroke-width: 2.2; }
+#map.has-active .edge.is-active.ok { stroke: var(--accent); }
+#map.has-active .traffic-dot.is-active { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  #map.has-active .node, #map.has-active .edge, #map.has-active .traffic-dot { transition: opacity .15s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .traffic-dot { display: none; }
+}
+.map .legend { margin-top: 12px; align-items: center; gap: 8px 10px; }
+.map .legend .chip {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--accent-tint);
+  color: var(--good-title);
+}
+.map .legend .chip.slow { background: var(--warn-tint); color: var(--warn); }
+.map .legend .chip.down { background: var(--danger-tint); color: var(--danger); }
+.map .legend .chip i { width: 7px; height: 7px; border-radius: 50%; }
+.map .legend .traffic-key { margin-inline-start: 4px; color: var(--dim); }
+.map .legend .traffic-key i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
 .inc { padding: 20px 22px; display: flex; align-items: flex-start; gap: 14px; }
 .inc-empty { padding: 32px; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
@@ -298,17 +344,22 @@ footer a { text-decoration: none; }
       <div class="kpi"><b id="k-since">—</b><span>Since last outage</span></div>
     </div>
 
-    <div class="section" id="groups"></div>
-
     <section class="section" aria-labelledby="map-title">
       <h2 id="map-title">How it fits together · live</h2>
       <div class="map card">
         <div class="map-scroll" tabindex="0" role="region" aria-labelledby="map-title">
-          <svg id="map" viewBox="0 0 1060 360" role="img" aria-label="Map of Restowise services"></svg>
+          <svg id="map" viewBox="0 0 1000 392" role="img" aria-label="Map of Restowise services"></svg>
         </div>
-        <div class="legend"><span><i></i>Working</span><span><i class="slow"></i>Slow</span><span><i class="down"></i>Down</span><span>· Moving dots = traffic</span></div>
+        <div class="legend" aria-label="Map legend">
+          <span class="chip ok"><i></i>Working</span>
+          <span class="chip slow"><i class="slow"></i>Slow</span>
+          <span class="chip down"><i class="down"></i>Down</span>
+          <span class="traffic-key"><i aria-hidden="true"></i>Dots = live traffic</span>
+        </div>
       </div>
     </section>
+
+    <div class="section" id="groups"></div>
 
     <section class="section" aria-labelledby="incidents-title">
       <h2 id="incidents-title">Incidents</h2>
@@ -467,27 +518,152 @@ function toggleService(row) {
   detail.querySelector('svg').innerHTML = `${marks}<path d="${path} L600 70 L0 70z" fill="var(--accent-tint)"/><path d="${path}" stroke="var(--accent)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>`;
 }
 
-// The map: fixed layout, each node coloured by the worst of the services it stands for.
+// The map: four-column live architecture graph, each node coloured by the worst of the services it stands for.
+const MAP_ICONS = {
+  person: '<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l3 3"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  form: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
+};
+const MOTION_REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+if (MOTION_REDUCED.addEventListener) MOTION_REDUCED.addEventListener('change', () => { if (cur) drawMap(); });
+
 function drawMap() {
-  const st = n => (cur.services.find(s => s.name === n) || {}).state || 'ok';
-  const worst = (...ns) => ns.map(st).includes('down') ? 'down' : ns.map(st).includes('slow') ? 'slow' : 'ok';
+  const findSvc = (...names) => names.map(n => cur.services.find(s => s.name === n)).find(Boolean);
+  const info = (...names) => {
+    const s = findSvc(...names);
+    return { state: s?.state || 'ok', ms: s?.ms ?? null };
+  };
+  const worst = ns => {
+    const states = ns.map(n => info(n).state);
+    return states.includes('down') ? 'down' : states.includes('slow') ? 'slow' : 'ok';
+  };
   const appNames = cur.services.filter(s => sectionFor(s) === 'Apps').map(s => s.name);
   const shown = ['Hub', 'Scheduler', 'Payroll', 'Marketing'];
   const rest = appNames.filter(n => !shown.includes(n));
-  const N = {
-    you: [90, 180, 'You', 'ok'],
-    a0: [340, 50, 'Hub', st('Hub')], a1: [340, 115, 'Scheduler', st('Scheduler')], a2: [340, 180, 'Payroll', st('Payroll')],
-    a3: [340, 245, 'Marketing', st('Marketing')], a4: [340, 310, `+ ${rest.length} more apps`, worst(...rest)],
-    sign: [640, 70, 'Sign-in', st('Sign-in')], data: [640, 175, 'Your data', st('Mobile app sync')], forms: [640, 285, 'Public forms', st('Review, job & deals forms')],
-    notif: [920, 130, 'Notifications', st('Notifications')], mail: [920, 240, 'Email', st('Email')],
+  const restMss = rest.map(n => info(n).ms).filter(v => v != null).sort((a, b) => a - b);
+  const restMed = restMss.length ? restMss[Math.floor(restMss.length / 2)] : null;
+  const restInfo = {
+    state: worst(rest),
+    ms: restMed,
+    msLabel: restMed != null ? `median ${restMed} ms` : null,
   };
-  const E = [['you','a0'],['you','a1'],['you','a2'],['you','a3'],['you','a4'],['a0','sign'],['a1','data'],['a2','data'],['a3','data'],['a4','data'],['a3','forms'],['sign','data'],['data','notif'],['data','mail'],['forms','mail']];
-  let h = '';
-  E.forEach(([a, b], i) => { const [x1, y1] = N[a], [x2, y2] = N[b]; h += `<path class="edge" id="e${i}" d="M${x1 + 62} ${y1} C${(x1 + x2) / 2 + 30} ${y1} ${(x1 + x2) / 2 + 30} ${y2} ${x2 - 62} ${y2}"/>`; });
-  E.forEach(([, b], i) => { const c = COLOR[N[b][3]]; const dur = N[b][3] === 'down' ? 0 : 2 + (i * 7 % 10) / 4;
-    if (dur) h += `<circle r="3" fill="${c}"><animateMotion dur="${dur}s" begin="${(i * 3 % 10) / 5}s" repeatCount="indefinite"><mpath href="#e${i}"/></animateMotion></circle>`; });
-  for (const [x, y, l, s] of Object.values(N)) h += `<g class="node"><rect x="${x - 62}" y="${y - 17}" width="124" height="34" rx="10"/><circle cx="${x - 46}" cy="${y}" r="4.5" fill="${COLOR[s]}"/><text x="${x - 35}" y="${y + 4}">${esc(l)}</text></g>`;
-  $('map').innerHTML = h;
+
+  const N = {
+    you: { x: 84, y: 215, w: 110, label: 'You', icon: 'person', state: 'ok', ms: null },
+    a0: { x: 322, y: 79, w: 192, label: 'Hub', icon: 'grid', ...info('Hub') },
+    a1: { x: 322, y: 147, w: 192, label: 'Scheduler', icon: 'grid', ...info('Scheduler') },
+    a2: { x: 322, y: 215, w: 192, label: 'Payroll', icon: 'grid', ...info('Payroll') },
+    a3: { x: 322, y: 283, w: 192, label: 'Marketing', icon: 'grid', ...info('Marketing') },
+    a4: { x: 322, y: 351, w: 192, label: `+${rest.length} more apps`, icon: 'grid', ...restInfo },
+    sign: { x: 612, y: 113, w: 176, label: 'Sign-in', icon: 'key', ...info('Sign-in') },
+    data: { x: 612, y: 215, w: 176, label: 'Your data', icon: 'db', ...info('Mobile app sync', 'Phone app sync') },
+    forms: { x: 612, y: 317, w: 176, label: 'Public forms', icon: 'form', ...info('Review, job & deals forms', 'Forms (reviews, jobs, deals)') },
+    notif: { x: 886, y: 164, w: 176, label: 'Notifications', icon: 'bell', ...info('Notifications') },
+    mail: { x: 886, y: 266, w: 176, label: 'Email', icon: 'mail', ...info('Email') },
+  };
+  const cols = [[84, 'You'], [322, 'Apps'], [612, 'Behind the scenes'], [886, 'Delivered to you']];
+  const E = [
+    ['you', 'a0'], ['you', 'a1'], ['you', 'a2'], ['you', 'a3'], ['you', 'a4'],
+    ['a0', 'sign'], ['a1', 'data'], ['a2', 'data'], ['a3', 'data'], ['a4', 'data'], ['a3', 'forms'],
+    ['sign', 'data'], ['data', 'notif'], ['data', 'mail'], ['forms', 'mail'],
+  ];
+
+  const rank = { ok: 0, slow: 1, down: 2 };
+  const pillH = 42, pillR = 21;
+  let edgesHtml = '', dotsHtml = '', nodesHtml = '';
+
+  const headersHtml = cols.map(([x, title]) => `<text class="map-col" x="${x}" y="28">${esc(title)}</text>`).join('');
+
+  E.forEach(([a, b], i) => {
+    const na = N[a], nb = N[b];
+    const edgeState = rank[na.state] >= rank[nb.state] ? na.state : nb.state;
+    let d;
+    if (na.x === nb.x) {
+      const y1 = na.y + pillH / 2, y2 = nb.y - pillH / 2, cy = (y1 + y2) / 2;
+      d = `M${na.x} ${y1} C${na.x} ${cy} ${nb.x} ${cy} ${nb.x} ${y2}`;
+    } else {
+      const x1 = na.x + na.w / 2, x2 = nb.x - nb.w / 2, cx = (x1 + x2) / 2;
+      d = `M${x1} ${na.y} C${cx} ${na.y} ${cx} ${nb.y} ${x2} ${nb.y}`;
+    }
+    edgesHtml += `<path class="edge ${edgeState}" id="e${i}" data-from="${a}" data-to="${b}" d="${d}"/>`;
+
+    if (!MOTION_REDUCED.matches && edgeState !== 'down') {
+      const count = edgeState === 'slow' ? 1 : (i % 3 === 0 ? 3 : 2);
+      const dur = edgeState === 'slow' ? 5.6 + (i % 3) * 0.6 : 2.5 + (i % 4) * 0.25;
+      for (let k = 0; k < count; k++) {
+        const begin = (-((k * dur) / count) - ((i * 0.41) % dur)).toFixed(2);
+        dotsHtml += `<circle class="traffic-dot ${edgeState}" data-from="${a}" data-to="${b}" r="2.8"><animateMotion dur="${dur.toFixed(2)}s" begin="${begin}s" repeatCount="indefinite"><mpath href="#e${i}"/></animateMotion></circle>`;
+      }
+    }
+  });
+
+  const stateColorVar = { ok: 'var(--good-title)', slow: 'var(--warn)', down: 'var(--danger)' };
+  for (const [id, node] of Object.entries(N)) {
+    const left = node.x - node.w / 2, top = node.y - pillH / 2;
+    const iconCx = left + 21, iconX = iconCx - 7.5, iconY = node.y - 7.5;
+    const textX = left + 42, dotX = left + node.w - 15;
+    const stateText = (STATE_LABEL[node.state] || 'Working').toLowerCase();
+    const msText = node.msLabel || (node.ms != null ? `${node.ms} ms` : null);
+    const aria = `${node.label} — ${stateText}${msText ? `, ${msText}` : ''}`;
+    nodesHtml += `<g class="node ${node.state}" data-id="${id}" tabindex="0" role="img" aria-label="${esc(aria)}">
+      <rect class="pill" x="${left}" y="${top}" width="${node.w}" height="${pillH}" rx="${pillR}"/>
+      <circle class="icon-bg" cx="${iconCx}" cy="${node.y}" r="13"/>
+      <g class="icon-fg" transform="translate(${iconX} ${iconY}) scale(0.625)">${MAP_ICONS[node.icon]}</g>
+      <text class="label" x="${textX}" y="${node.y}" dy=".35em">${esc(node.label)}</text>
+      <circle class="dot" cx="${dotX}" cy="${node.y}" r="4"/>
+    </g>`;
+  }
+
+  const svg = $('map');
+  svg.innerHTML = headersHtml + edgesHtml + dotsHtml + nodesHtml;
+
+  const tip = $('tip');
+  let activeId = null;
+  const setActive = id => {
+    activeId = id;
+    svg.classList.toggle('has-active', Boolean(id));
+    const linked = new Set();
+    svg.querySelectorAll('.edge, .traffic-dot').forEach(el => {
+      const hit = id && (el.dataset.from === id || el.dataset.to === id);
+      el.classList.toggle('is-active', Boolean(hit));
+      if (hit) {
+        linked.add(el.dataset.from);
+        linked.add(el.dataset.to);
+      }
+    });
+    svg.querySelectorAll('.node').forEach(el => {
+      const nid = el.dataset.id;
+      el.classList.toggle('is-active', Boolean(id && nid === id));
+      el.classList.toggle('is-linked', Boolean(id && nid !== id && linked.has(nid)));
+    });
+  };
+  const showTip = (id, x, y) => {
+    const node = N[id];
+    const msText = node.msLabel || (node.ms != null ? `${node.ms} ms` : null);
+    tip.innerHTML = `<b>${esc(node.label)}</b> · <span style="color:${stateColorVar[node.state]}">${STATE_LABEL[node.state]}</span>${msText ? ` · <span class="numeric">${esc(msText)}</span>` : ''}`;
+    tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(x, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y, innerHeight - tip.offsetHeight - 8)) + 'px';
+  };
+  const clearActive = () => { setActive(null); tip.hidden = true; };
+
+  svg.querySelectorAll('.node').forEach(g => {
+    const id = g.dataset.id;
+    g.onmouseenter = e => { setActive(id); showTip(id, e.clientX + 12, e.clientY + 12); };
+    g.onmousemove = e => { if (activeId === id) showTip(id, e.clientX + 12, e.clientY + 12); };
+    g.onmouseleave = clearActive;
+    g.onfocus = () => {
+      setActive(id);
+      const r = g.getBoundingClientRect();
+      showTip(id, r.left, r.bottom + 8);
+    };
+    g.onblur = clearActive;
+    g.onkeydown = e => { if (e.key === 'Escape') { clearActive(); g.blur(); } };
+  });
 }
 
 function renderIncidents() {
