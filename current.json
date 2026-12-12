@@ -1,48 +1,48 @@
 {
- "checked_at": "2026-12-12T15:45:08.191Z",
+ "checked_at": "2026-12-12T15:50:08.993Z",
  "overall": "ok",
  "services": [
   {
    "name": "Hub",
    "section": "Apps",
    "state": "ok",
-   "ms": 403
+   "ms": 244
   },
   {
    "name": "Scheduler",
    "section": "Apps",
    "state": "ok",
-   "ms": 292
+   "ms": 193
   },
   {
    "name": "Payroll",
    "section": "Apps",
    "state": "ok",
-   "ms": 308
+   "ms": 237
   },
   {
    "name": "Breaks",
    "section": "Apps",
    "state": "ok",
-   "ms": 307
+   "ms": 228
   },
   {
    "name": "Checklist",
    "section": "Apps",
    "state": "ok",
-   "ms": 306
+   "ms": 275
   },
   {
    "name": "Dough Prep",
    "section": "Apps",
    "state": "ok",
-   "ms": 344
+   "ms": 269
   },
   {
    "name": "HACCP",
    "section": "Apps",
    "state": "ok",
-   "ms": 325
+   "ms": 309
   },
   {
    "name": "Inventory",
@@ -54,37 +54,37 @@
    "name": "Insights",
    "section": "Apps",
    "state": "ok",
-   "ms": 381
+   "ms": 406
   },
   {
    "name": "Marketing",
    "section": "Apps",
    "state": "ok",
-   "ms": 329
+   "ms": 362
   },
   {
    "name": "Hiring",
    "section": "Apps",
    "state": "ok",
-   "ms": 386
+   "ms": 382
   },
   {
    "name": "Admin",
    "section": "Apps",
    "state": "ok",
-   "ms": 451
+   "ms": 389
   },
   {
    "name": "Help center",
    "section": "Apps",
    "state": "ok",
-   "ms": 518
+   "ms": 428
   },
   {
    "name": "Website",
    "section": "Apps",
    "state": "ok",
-   "ms": 504
+   "ms": 407
   },
   {
    "name": "Sign-in",
@@ -96,25 +96,25 @@
    "name": "Mobile app sync",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 2597
+   "ms": 2538
   },
   {
    "name": "Review, job & deals forms",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 909
+   "ms": 900
   },
   {
    "name": "Notifications",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 716
+   "ms": 686
   },
   {
    "name": "Email",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 668
+   "ms": 792
   }
  ],
  "incidents": [],
