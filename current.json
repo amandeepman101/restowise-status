@@ -1,120 +1,120 @@
 {
- "checked_at": "2026-12-25T11:15:16.431Z",
+ "checked_at": "2026-12-25T11:20:16.152Z",
  "overall": "ok",
  "services": [
   {
    "name": "Hub",
    "section": "Apps",
    "state": "ok",
-   "ms": 374
+   "ms": 306
   },
   {
    "name": "Scheduler",
    "section": "Apps",
    "state": "ok",
-   "ms": 203
+   "ms": 214
   },
   {
    "name": "Payroll",
    "section": "Apps",
    "state": "ok",
-   "ms": 234
+   "ms": 172
   },
   {
    "name": "Breaks",
    "section": "Apps",
    "state": "ok",
-   "ms": 200
+   "ms": 217
   },
   {
    "name": "Checklist",
    "section": "Apps",
    "state": "ok",
-   "ms": 415
+   "ms": 223
   },
   {
    "name": "Dough Prep",
    "section": "Apps",
    "state": "ok",
-   "ms": 282
+   "ms": 228
   },
   {
    "name": "HACCP",
    "section": "Apps",
    "state": "ok",
-   "ms": 281
+   "ms": 252
   },
   {
    "name": "Inventory",
    "section": "Apps",
    "state": "ok",
-   "ms": 280
+   "ms": 303
   },
   {
    "name": "Insights",
    "section": "Apps",
    "state": "ok",
-   "ms": 284
+   "ms": 254
   },
   {
    "name": "Marketing",
    "section": "Apps",
    "state": "ok",
-   "ms": 405
+   "ms": 278
   },
   {
    "name": "Hiring",
    "section": "Apps",
    "state": "ok",
-   "ms": 368
+   "ms": 335
   },
   {
    "name": "Admin",
    "section": "Apps",
    "state": "ok",
-   "ms": 281
+   "ms": 323
   },
   {
    "name": "Help center",
    "section": "Apps",
    "state": "ok",
-   "ms": 296
+   "ms": 370
   },
   {
    "name": "Website",
    "section": "Apps",
    "state": "ok",
-   "ms": 308
+   "ms": 353
   },
   {
    "name": "Sign-in",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 655
+   "ms": 579
   },
   {
    "name": "Mobile app sync",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 2450
+   "ms": 2410
   },
   {
    "name": "Review, job & deals forms",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 691
+   "ms": 687
   },
   {
    "name": "Notifications",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 503
+   "ms": 548
   },
   {
    "name": "Email",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 546
+   "ms": 575
   }
  ],
  "incidents": [],
