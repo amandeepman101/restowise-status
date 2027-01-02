@@ -1,66 +1,66 @@
 {
- "checked_at": "2027-01-02T01:20:07.323Z",
+ "checked_at": "2027-01-02T01:25:08.215Z",
  "overall": "ok",
  "services": [
   {
    "name": "Hub",
    "section": "Apps",
    "state": "ok",
-   "ms": 203
+   "ms": 232
   },
   {
    "name": "Scheduler",
    "section": "Apps",
    "state": "ok",
-   "ms": 168
+   "ms": 281
   },
   {
    "name": "Payroll",
    "section": "Apps",
    "state": "ok",
-   "ms": 228
+   "ms": 202
   },
   {
    "name": "Breaks",
    "section": "Apps",
    "state": "ok",
-   "ms": 220
+   "ms": 221
   },
   {
    "name": "Checklist",
    "section": "Apps",
    "state": "ok",
-   "ms": 241
+   "ms": 247
   },
   {
    "name": "Dough Prep",
    "section": "Apps",
    "state": "ok",
-   "ms": 257
+   "ms": 337
   },
   {
    "name": "HACCP",
    "section": "Apps",
    "state": "ok",
-   "ms": 329
+   "ms": 379
   },
   {
    "name": "Inventory",
    "section": "Apps",
    "state": "ok",
-   "ms": 330
+   "ms": 346
   },
   {
    "name": "Insights",
    "section": "Apps",
    "state": "ok",
-   "ms": 360
+   "ms": 431
   },
   {
    "name": "Marketing",
    "section": "Apps",
    "state": "ok",
-   "ms": 353
+   "ms": 467
   },
   {
    "name": "Hiring",
@@ -78,25 +78,25 @@
    "name": "Help center",
    "section": "Apps",
    "state": "ok",
-   "ms": 418
+   "ms": 444
   },
   {
    "name": "Website",
    "section": "Apps",
    "state": "ok",
-   "ms": 497
+   "ms": 520
   },
   {
    "name": "Sign-in",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 655
+   "ms": 730
   },
   {
    "name": "Mobile app sync",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 2629
+   "ms": 2576
   },
   {
    "name": "Review, job & deals forms",
@@ -108,13 +108,13 @@
    "name": "Notifications",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 643
+   "ms": 713
   },
   {
    "name": "Email",
    "section": "Behind the scenes",
    "state": "ok",
-   "ms": 626
+   "ms": 777
   }
  ],
  "incidents": [],
